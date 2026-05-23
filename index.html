@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Micro Lab">
+<meta name="application-name" content="Micro Lab">
+<meta name="theme-color" content="#1B4D2E">
+<meta name="msapplication-TileColor" content="#1B4D2E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<title>Microbiology Test Management</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+
+  :root{
+    --bg:#0F1629;
+    --bg2:#1A2340;
+    --card:#1E2A45;
+    --card2:#243050;
+    --border:#2E3F66;
+    --txt:#E8EEFF;
+    --txt2:#B0C0E0;
+    --muted:#8899BB;
+    --accent:#1A6FBF;
+    --accent2:#0E4D8A;
+    --green:#1A8A5A;
+    --red:#C0392B;
+    --orange:#E07B00;
+    --banner:#1B4D2E;
+    --banner-acc:#27AE60;
+  }
+
+  body{
+    font-family:'Inter',sans-serif;
+    padding-top: env(safe-area-inset-top);
+    background:var(--bg);
+    color:var(--txt);
+    min-height:100vh;
+    max-width:480px;
+    margin:0 auto;
+    overflow-x:hidden;
+  }
+
+  /* ── BANNER ── */
+  .banner{
+    background:var(--banner);
+    padding:14px 16px 12px;
+    display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:100;
+  }
+  .banner-left{display:flex;align-items:center;gap:10px;}
+  .banner-icon{width:38px;height:38px;background:var(--banner-acc);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .banner-title{color:#fff;font-size:13px;font-weight:700;line-height:1.3;}
+  .banner-sub{color:#A8D8B8;font-size:10px;margin-top:1px;}
+  .banner-date{color:#A8D8B8;font-size:10px;text-align:right;line-height:1.5;}
+  .green-bar{height:3px;background:var(--banner-acc);}
+
+  /* ── TABS ── */
+
+
+  /* ── PAGES ── */
+  .page{display:none;padding:12px 12px 80px;}
+  .page.active{display:block;}
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:480px;
+    background:var(--bg2);border-top:1px solid var(--border);
+    display:flex;padding:8px 0 calc(12px + env(safe-area-inset-bottom));z-index:100;
+  }
+  .bnav-item{flex:1;text-align:center;color:var(--muted);font-size:10px;font-weight:600;cursor:pointer;transition:color .2s;}
+  .bnav-item svg{display:block;margin:0 auto 3px;width:22px;height:22px;}
+  .bnav-item.active{color:var(--accent);}
+
+  /* ── YEAR SELECTOR ── */
+  .year-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .year-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 0;color:#fff;font-size:20px;font-weight:700;width:90px;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;}
+  .year-btn svg{width:16px;height:16px;color:var(--muted);}
+
+  /* ── MONTH GRID ── */
+  .month-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px;}
+  .month-btn{border:none;border-radius:8px;padding:7px 4px;color:#fff;font-size:9px;font-weight:700;text-align:center;cursor:pointer;opacity:.75;transition:all .15s;border:2px solid transparent;}
+  .month-btn.selected{opacity:1;border:2px solid #fff;transform:scale(1.05);}
+  .month-btn:active{transform:scale(.95);}
+
+  /* ── DIVIDER ── */
+  .divider{height:1px;background:var(--border);margin:8px 0;}
+
+  /* ── PANELS ── */
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+  .panel{background:var(--card);border-radius:10px;overflow:hidden;}
+  .panel-hdr{padding:7px 10px;font-size:10px;font-weight:700;color:var(--txt);}
+  .panel-body{padding:8px;}
+
+  /* ── STAT CARDS ── */
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;}
+  .stat-card{background:var(--card2);border-radius:6px;padding:7px 4px;text-align:center;border:1px solid var(--border);cursor:pointer;transition:all .15s;}
+  .stat-card:active{transform:scale(.95);}
+  .stat-val{font-size:15px;font-weight:700;line-height:1.1;}
+  .stat-lbl{font-size:8px;color:var(--muted);margin-top:2px;}
+
+  /* ── BAR CHART ── */
+  .bar-chart{height:55px;display:flex;align-items:flex-end;gap:2px;padding:0 2px;margin-top:4px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;}
+  .bar{width:100%;border-radius:2px 2px 0 0;min-height:2px;transition:height .4s;}
+  .bar-lbl{font-size:7px;color:var(--muted);}
+
+  /* ── PIE CHART ── */
+  .pie-wrap{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 0;}
+  .pie-legend{display:flex;flex-direction:column;gap:4px;}
+  .pie-leg-item{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--txt2);}
+  .pie-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+
+  /* ── RECENT BATCHES ── */
+  .section-hdr{font-size:11px;font-weight:700;color:var(--txt2);margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+  .section-hdr svg{width:14px;height:14px;}
+  .batch-row{background:var(--card);border-radius:8px;padding:9px 11px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .15s;border:1px solid var(--border);}
+  .batch-row:active{background:var(--card2);}
+  .batch-id{color:var(--txt);font-size:11px;font-weight:600;}
+  .batch-prod{color:var(--muted);font-size:9px;margin-top:2px;}
+  .badge{border-radius:10px;padding:3px 9px;font-size:9px;font-weight:700;}
+  .badge-pass{background:#1A8A5A22;color:#27AE60;border:1px solid #1A8A5A55;}
+  .badge-fail{background:#C0392B22;color:#E74C3C;border:1px solid #C0392B55;}
+  .badge-await{background:#E07B0022;color:#F39C12;border:1px solid #E07B0055;}
+
+  /* ── ALL BATCHES PAGE ── */
+  .search-bar{display:flex;gap:8px;margin-bottom:12px;}
+  .search-input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--txt);font-size:13px;font-family:inherit;outline:none;}
+  .search-input::placeholder{color:var(--muted);}
+  .search-input:focus{border-color:var(--accent);}
+  .filter-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
+  .filter-btn{flex-shrink:0;padding:5px 12px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all .15s;}
+  .filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .filter-btn.f-pass.active{background:var(--green);border-color:var(--green);}
+  .filter-btn.f-fail.active{background:var(--red);border-color:var(--red);}
+  .filter-btn.f-await.active{background:var(--orange);border-color:var(--orange);}
+  .batch-count{font-size:10px;color:var(--muted);margin-bottom:8px;}
+
+  /* ── LOOKUP PAGE ── */
+  .lookup-form{display:flex;gap:8px;margin-bottom:16px;}
+  .lookup-input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--txt);font-size:14px;font-family:inherit;outline:none;text-transform:uppercase;}
+  .lookup-input::placeholder{color:var(--muted);text-transform:none;}
+  .lookup-input:focus{border-color:var(--accent);}
+  .search-btn{background:var(--accent);border:none;border-radius:8px;padding:10px 16px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;}
+  .search-btn:active{background:var(--accent2);}
+
+  /* ── RECORD CARD ── */
+  .record-card{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+  .record-hdr{background:var(--accent2);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;}
+  .record-batch{font-size:15px;font-weight:700;color:#fff;}
+  .record-prod{font-size:10px;color:#B0C0E0;margin-top:2px;}
+  .status-pill{padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;}
+  .pill-pass{background:var(--green);color:#fff;}
+  .pill-fail{background:var(--red);color:#fff;}
+  .pill-await{background:var(--orange);color:#fff;}
+  .pill-partial{background:#5C4A9F;color:#fff;}
+  .record-meta{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;gap:16px;}
+  .meta-item label{font-size:9px;color:var(--muted);display:block;}
+  .meta-item span{font-size:11px;font-weight:600;color:var(--txt);}
+  .test-table{width:100%;}
+  .test-hdr{display:grid;grid-template-columns:2fr 1fr;padding:6px 14px;background:var(--accent2);}
+  .test-hdr span{font-size:9px;font-weight:700;color:#B0C0E0;}
+  .test-row{display:grid;grid-template-columns:2fr 1fr;padding:7px 14px;border-bottom:1px solid var(--border);}
+  .test-row:last-child{border-bottom:none;}
+  .test-row.alt{background:var(--card2);}
+  .test-name{font-size:11px;color:var(--txt2);}
+  .test-val{font-size:11px;font-weight:600;text-align:right;}
+  .val-pass{color:#27AE60;}
+  .val-fail{color:#E74C3C;}
+  .val-await{color:#F39C12;}
+  .val-num{color:var(--txt);}
+  .val-absent{color:#27AE60;}
+  .val-present{color:#E74C3C;}
+
+  /* ── LOADING / EMPTY ── */
+  .loading{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;}
+  .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;}
+  .empty svg{width:40px;height:40px;margin:0 auto 10px;display:block;opacity:.4;}
+
+  /* ── YEAR POPUP ── */
+  .year-popup{position:absolute;top:100%;left:0;background:var(--card);border:1px solid var(--border);border-radius:10px;z-index:200;overflow:hidden;min-width:90px;box-shadow:0 8px 24px #0008;}
+  .year-opt{padding:10px 20px;font-size:16px;font-weight:700;color:var(--txt);cursor:pointer;text-align:center;transition:background .1s;}
+  .year-opt:hover,.year-opt.selected{background:var(--accent);color:#fff;}
+  .year-wrap{position:relative;display:inline-block;}
+
+  /* ── ANIMATIONS ── */
+  .page.active{animation:fadeIn .2s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .no-result{text-align:center;padding:30px;color:var(--muted);font-size:12px;}
+</style>
+</head>
+<body>
+
+<!-- BANNER -->
+<div class="banner">
+  <div class="banner-left">
+    <div class="banner-icon">🔬</div>
+    <div>
+      <div class="banner-title">Microbiology Test Management</div>
+      <div class="banner-sub">Management Dashboard — Read Only</div>
+    </div>
+  </div>
+  <div class="banner-date" id="banner-date"></div>
+</div>
+<div class="green-bar"></div>
+
+
+
+<!-- ═══════════════════════════════════════════════
+     DASHBOARD PAGE
+════════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+
+  <!-- Year selector -->
+  <div class="year-row">
+    <div class="year-wrap" id="year-wrap">
+      <div class="year-btn" onclick="toggleYearPopup()" id="year-btn">
+        <span id="year-display">2026</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Month buttons -->
+  <div class="month-grid" id="month-grid"></div>
+
+  <div class="divider"></div>
+
+  <!-- Panels -->
+  <div class="panels">
+    <div class="panel" id="year-panel">
+      <div class="panel-hdr" id="year-panel-hdr" style="background:#0E4D8A;">📊 Year Overview</div>
+      <div class="panel-body" id="year-panel-body">
+        <div class="loading"><div class="spinner"></div>Loading...</div>
+      </div>
+    </div>
+    <div class="panel" id="month-panel">
+      <div class="panel-hdr" id="month-panel-hdr" style="background:#1A6FBF;">🥧 Month Overview</div>
+      <div class="panel-body" id="month-panel-body">
+        <div class="loading"><div class="spinner"></div>Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent batches -->
+  <div class="section-hdr">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Recent batches
+  </div>
+  <div id="recent-list"><div class="loading"><div class="spinner"></div></div></div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     ALL BATCHES PAGE
+════════════════════════════════════════════════ -->
+<div class="page" id="page-batches">
+  <div style="height:12px;"></div>
+  <div class="search-bar">
+    <input class="search-input" id="batch-search" placeholder="Search batch or product..." oninput="batchScopeFilter=null;renderBatchList()">
+  </div>
+  <div class="filter-row">
+    <div class="filter-btn active" onclick="setFilter('all',this)">All</div>
+    <div class="filter-btn f-pass" onclick="setFilter('pass',this)">✔ Passed</div>
+    <div class="filter-btn f-fail" onclick="setFilter('fail',this)">✘ Failed</div>
+    <div class="filter-btn f-await" onclick="setFilter('await',this)">⏳ Awaited</div>
+  </div>
+  <div class="batch-count" id="batch-count"></div>
+  <div id="batch-list"><div class="loading"><div class="spinner"></div></div></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     BATCH LOOKUP PAGE
+════════════════════════════════════════════════ -->
+<div class="page" id="page-lookup">
+  <div style="height:12px;"></div>
+  <div class="lookup-form">
+    <input class="lookup-input" id="lookup-input" placeholder="Enter batch number..." maxlength="50">
+    <button class="search-btn" onclick="doLookup()">Search</button>
+  </div>
+  <div id="lookup-result"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bnav-item active" id="bnav-dashboard" onclick="showPage('dashboard',null,true)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </div>
+  <div class="bnav-item" id="bnav-batches" onclick="showPage('batches',null,true)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/></svg>
+    All Batches
+  </div>
+  <div class="bnav-item" id="bnav-lookup" onclick="showPage('lookup',null,true)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    Lookup
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://mlevciwinxwempiqasaz.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sZXZjaXdpbnh3ZW1waXFhc2F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0MzAyOTgsImV4cCI6MjA5NTAwNjI5OH0.TsGxZUWJwDFDhkhGI2MdH8-F2gPc7XWaATViAbmyc28";
+
+const MONTH_NAMES  = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MONTH_SHORT  = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH_COLORS = ["#1A6FBF","#2D6A4F","#1A8A5A","#2E86AB","#C0392B","#7B3F9E","#B5451B","#5C4A9F","#1A7A6E","#6B5B2E","#2C6E8A","#2E5FA3"];
+
+let allBatches   = [];
+let selectedYear = new Date().getFullYear();
+let selectedMonth= new Date().getMonth() + 1;
+let activeFilter = 'all';
+let batchScopeFilter = null;
+let yearPopupOpen= false;
+
+// ── DATE BANNER ──────────────────────────────────
+const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const months2 = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const now = new Date();
+document.getElementById('banner-date').innerHTML =
+  days[now.getDay()] + '<br>' + now.getDate() + ' ' + months2[now.getMonth()] + ' ' + now.getFullYear();
+
+// ── FETCH DATA ───────────────────────────────────
+async function fetchData(){
+  try{
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/batches?select=*&order=saved_at.desc`,{
+      headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}
+    });
+    if(!res.ok) throw new Error('Fetch failed');
+    allBatches = await res.json();
+    renderDashboard();
+    renderBatchList();
+  } catch(e){
+    document.getElementById('recent-list').innerHTML =
+      '<div class="no-result">⚠️ Could not load data.<br>Check your connection.</div>';
+  }
+}
+
+// ── PAGE NAVIGATION ──────────────────────────────
+function showPage(name, tabEl, fromBottom){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('bnav-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── YEAR POPUP ───────────────────────────────────
+function toggleYearPopup(){
+  const wrap = document.getElementById('year-wrap');
+  const existing = wrap.querySelector('.year-popup');
+  if(existing){ existing.remove(); yearPopupOpen=false; return; }
+  const popup = document.createElement('div');
+  popup.className='year-popup';
+  const curYear = new Date().getFullYear();
+  for(let y=curYear;y>=2020;y--){
+    const opt=document.createElement('div');
+    opt.className='year-opt'+(y===selectedYear?' selected':'');
+    opt.textContent=y;
+    opt.onclick=()=>{ selectedYear=y; document.getElementById('year-display').textContent=y; popup.remove(); yearPopupOpen=false; renderDashboard(); };
+    popup.appendChild(opt);
+  }
+  wrap.appendChild(popup);
+  yearPopupOpen=true;
+  setTimeout(()=>document.addEventListener('click',function h(e){ if(!wrap.contains(e.target)){popup.remove();yearPopupOpen=false;document.removeEventListener('click',h);} }),10);
+}
+
+// ── BUILD MONTH GRID ─────────────────────────────
+function buildMonthGrid(){
+  const grid = document.getElementById('month-grid');
+  grid.innerHTML='';
+  MONTH_NAMES.forEach((m,i)=>{
+    const btn=document.createElement('button');
+    btn.className='month-btn'+(i+1===selectedMonth?' selected':'');
+    btn.textContent=m;
+    btn.style.background=MONTH_COLORS[i];
+    btn.onclick=()=>{ selectedMonth=i+1; buildMonthGrid(); renderMonthPanel(); };
+    grid.appendChild(btn);
+  });
+}
+
+// ── STATUS HELPER ────────────────────────────────
+function getStatus(rec){
+  const t = rec.tests||{};
+  const st=t['Sterility Test']||'—';
+  const et=t['Endotoxin Test']||'—';
+  const pg=t['Pathogen']||'—';
+  if(st==='Fail'||et==='Fail'||pg==='Present') return 'fail';
+  if(st==='Result Awaited') return 'await';
+  if(st==='Pass'||et==='Pass'||pg==='Absent') return 'pass';
+  return 'await';
+}
+
+function badgeHtml(status){
+  if(status==='pass') return '<span class="badge badge-pass">PASS</span>';
+  if(status==='fail') return '<span class="badge badge-fail">FAIL</span>';
+  return '<span class="badge badge-await">AWAITED</span>';
+}
+
+function fmtDate(d){
+  if(!d) return '—';
+  return d;
+}
+
+// ── STATS HELPER ─────────────────────────────────
+function getStats(batches){
+  let total=0,passed=0,failed=0,awaited=0;
+  batches.forEach(r=>{ total++; const s=getStatus(r); if(s==='pass')passed++; else if(s==='fail')failed++; else awaited++; });
+  return {total,passed,failed,awaited};
+}
+
+// ── RENDER DASHBOARD ─────────────────────────────
+function renderDashboard(){
+  buildMonthGrid();
+  renderYearPanel();
+  renderMonthPanel();
+  renderRecent();
+}
+
+function renderYearPanel(){
+  const yearBatches = allBatches.filter(r=>{ const d=parseDate(r.test_date); return d&&d.getFullYear()===selectedYear; });
+  const {total,passed,failed,awaited}=getStats(yearBatches);
+  document.getElementById('year-panel-hdr').textContent=`📊 ${selectedYear} — All Batches`;
+
+  // monthly bar data
+  const monthly=Array(12).fill(0);
+  yearBatches.forEach(r=>{ const d=parseDate(r.test_date); if(d) monthly[d.getMonth()]++; });
+  const maxVal=Math.max(...monthly,1);
+
+  document.getElementById('year-panel-body').innerHTML=`
+    <div class="stat-row">
+      <div class="stat-card" onclick="filterAndGo('all','year')">
+        <div class="stat-val" style="color:#1A6FBF;">${total}</div>
+        <div class="stat-lbl">Total</div>
+      </div>
+      <div class="stat-card" onclick="filterAndGo('pass','year')">
+        <div class="stat-val" style="color:#1A8A5A;">${passed}</div>
+        <div class="stat-lbl">Passed</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card" onclick="filterAndGo('fail','year')">
+        <div class="stat-val" style="color:#C0392B;">${failed}</div>
+        <div class="stat-lbl">Failed</div>
+      </div>
+      <div class="stat-card" onclick="filterAndGo('await','year')">
+        <div class="stat-val" style="color:#E07B00;">${awaited}</div>
+        <div class="stat-lbl">Awaited</div>
+      </div>
+    </div>
+    <div class="bar-chart">
+      ${monthly.map((v,i)=>`
+        <div class="bar-col">
+          <div class="bar" style="height:${Math.max(2,Math.round(v/maxVal*48))}px;background:${MONTH_COLORS[i]};"></div>
+          <div class="bar-lbl">${MONTH_SHORT[i][0]}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderMonthPanel(){
+  const mBatches=allBatches.filter(r=>{ const d=parseDate(r.test_date); return d&&d.getFullYear()===selectedYear&&d.getMonth()+1===selectedMonth; });
+  const {total,passed,failed,awaited}=getStats(mBatches);
+  document.getElementById('month-panel-hdr').textContent=`🥧 ${MONTH_NAMES[selectedMonth-1].slice(0,3)} ${selectedYear}`;
+  document.getElementById('month-panel-hdr').style.background=MONTH_COLORS[selectedMonth-1];
+
+  const tot=passed+failed+awaited||1;
+  const dash=c=>`${Math.round(c/tot*150.8)} ${150.8-Math.round(c/tot*150.8)}`;
+  let offset=0;
+  const arc=(c,col)=>{ const d=`${Math.round(c/tot*150.8)} ${150.8-Math.round(c/tot*150.8)}`; const r=`<circle cx="30" cy="30" r="24" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="${d}" stroke-dashoffset="${-offset}" transform="rotate(-90 30 30)"/>`; offset+=Math.round(c/tot*150.8); return r; };
+
+  document.getElementById('month-panel-body').innerHTML=`
+    <div class="stat-row">
+      <div class="stat-card" onclick="filterAndGoMonth('all')">
+        <div class="stat-val" style="color:#1A6FBF;">${total}</div>
+        <div class="stat-lbl">Total</div>
+      </div>
+      <div class="stat-card" onclick="filterAndGoMonth('pass')">
+        <div class="stat-val" style="color:#1A8A5A;">${passed}</div>
+        <div class="stat-lbl">Passed</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card" onclick="filterAndGoMonth('fail')">
+        <div class="stat-val" style="color:#C0392B;">${failed}</div>
+        <div class="stat-lbl">Failed</div>
+      </div>
+      <div class="stat-card" onclick="filterAndGoMonth('await')">
+        <div class="stat-val" style="color:#E07B00;">${awaited}</div>
+        <div class="stat-lbl">Awaited</div>
+      </div>
+    </div>
+    <div class="pie-wrap">
+      <svg width="60" height="60" viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="24" fill="none" stroke="#243050" stroke-width="12"/>
+        ${total===0?'<circle cx="30" cy="30" r="24" fill="none" stroke="#2E3F66" stroke-width="12"/>':`${arc(passed,'#1A8A5A')}${arc(failed,'#C0392B')}${arc(awaited,'#E07B00')}`}
+      </svg>
+      <div class="pie-legend">
+        <div class="pie-leg-item"><div class="pie-dot" style="background:#1A8A5A;"></div>Passed: ${passed}</div>
+        <div class="pie-leg-item"><div class="pie-dot" style="background:#C0392B;"></div>Failed: ${failed}</div>
+        <div class="pie-leg-item"><div class="pie-dot" style="background:#E07B00;"></div>Awaited: ${awaited}</div>
+      </div>
+    </div>`;
+}
+
+function renderRecent(){
+  const recent=allBatches.slice(0,8);
+  if(!recent.length){ document.getElementById('recent-list').innerHTML='<div class="empty">No records yet.</div>'; return; }
+  document.getElementById('recent-list').innerHTML=recent.map(r=>`
+    <div class="batch-row" onclick="openLookup('${r.batch}')">
+      <div>
+        <div class="batch-id">${r.batch}</div>
+        <div class="batch-prod">${r.product||'—'} &bull; ${fmtDate(r.test_date)}</div>
+      </div>
+      ${badgeHtml(getStatus(r))}
+    </div>`).join('');
+}
+
+// ── CLICKABLE STAT CARDS ─────────────────────────
+function filterAndGo(f, scope){
+  activeFilter = f;
+  // Apply year scope filter
+  if(scope === 'year'){
+    batchScopeFilter = r => {
+      const d = parseDate(r.test_date);
+      return d && d.getFullYear() === selectedYear;
+    };
+  } else if(scope === 'month'){
+    batchScopeFilter = r => {
+      const d = parseDate(r.test_date);
+      return d && d.getFullYear() === selectedYear && d.getMonth()+1 === selectedMonth;
+    };
+  } else {
+    batchScopeFilter = null;
+  }
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  const map={'all':0,'pass':1,'fail':2,'await':3};
+  document.querySelectorAll('.filter-btn')[map[f]].classList.add('active');
+  showPage('batches',null,true);
+  renderBatchList();
+}
+function filterAndGoMonth(f){ filterAndGo(f,'month'); }
+
+// ── ALL BATCHES ──────────────────────────────────
+function setFilter(f,btn){
+  batchScopeFilter=null;
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBatchList();
+}
+
+function renderBatchList(){
+  const q=(document.getElementById('batch-search')||{}).value||'';
+  const search=q.trim().toUpperCase();
+  let filtered=allBatches.filter(r=>{
+    if(batchScopeFilter && !batchScopeFilter(r)) return false;
+    if(search && !r.batch.includes(search) && !(r.product||'').toUpperCase().includes(search)) return false;
+    if(activeFilter!=='all' && getStatus(r)!==activeFilter) return false;
+    return true;
+  });
+  const countEl=document.getElementById('batch-count');
+  if(countEl) countEl.textContent=`${filtered.length} batch${filtered.length!==1?'es':''} found`;
+  const listEl=document.getElementById('batch-list');
+  if(!listEl) return;
+  if(!filtered.length){ listEl.innerHTML='<div class="empty">No batches found.</div>'; return; }
+  listEl.innerHTML=filtered.map(r=>`
+    <div class="batch-row" onclick="openLookup('${r.batch}')">
+      <div>
+        <div class="batch-id">${r.batch}</div>
+        <div class="batch-prod">${r.product||'—'} &bull; ${fmtDate(r.test_date)}</div>
+      </div>
+      ${badgeHtml(getStatus(r))}
+    </div>`).join('');
+}
+
+// ── BATCH LOOKUP ─────────────────────────────────
+function openLookup(batchId){
+  document.getElementById('lookup-input').value=batchId;
+  showPage('lookup',null,true);
+  doLookup();
+}
+
+function doLookup(){
+  const q=document.getElementById('lookup-input').value.trim().toUpperCase();
+  document.getElementById('lookup-input').value=q;
+  const resultEl=document.getElementById('lookup-result');
+  if(!q){ resultEl.innerHTML=''; return; }
+  const rec=allBatches.find(r=>r.batch===q);
+  if(!rec){ resultEl.innerHTML='<div class="no-result">❌ No batch found for: '+q+'</div>'; return; }
+  resultEl.innerHTML=renderRecord(rec);
+}
+
+function renderRecord(rec){
+  const t=rec.tests||{};
+  const sd=rec.special_dates||{};
+  const status=getStatus(rec);
+  const pillClass=status==='pass'?'pill-pass':status==='fail'?'pill-fail':'pill-await';
+  const pillText=status==='pass'?'✔ PASS / RELEASED':status==='fail'?'✘ FAILED':'⏳ RESULT AWAITED';
+
+  const TESTS=[
+    {name:'Sterility Test',type:'pf'},
+    {name:'Sterility Release Date',type:'date'},
+    {name:'Endotoxin Test',type:'pf'},
+    {name:'Pathogen',type:'pf'},
+    {name:'NVPC',type:'num'},
+    {name:'Bioload',type:'num'},
+    {name:'AAS',type:'num'},
+    {name:'PAS',type:'num'},
+    {name:'SWAB',type:'num'},
+    {name:'FDT',type:'num'},
+    {name:'KGT',type:'num'},
+    {name:'ETO-EX',type:'num'},
+  ];
+
+  const rows=TESTS.map((test,i)=>{
+    let val,valClass;
+    if(test.type==='date'){
+      val=sd['Sterility Release Date']||'—';
+      valClass='val-num';
+    } else {
+      val=t[test.name]||'—';
+      if(test.type==='pf'){
+        if(val==='Pass'||val==='Absent') valClass='val-pass';
+        else if(val==='Fail'||val==='Present') valClass='val-fail';
+        else if(val==='Result Awaited') valClass='val-await';
+        else valClass='val-num';
+      } else { valClass='val-num'; }
+    }
+    return `<div class="test-row${i%2===1?' alt':''}">
+      <div class="test-name">${test.name}</div>
+      <div class="test-val ${valClass}">${val}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="record-card">
+    <div class="record-hdr">
+      <div>
+        <div class="record-batch">${rec.batch}</div>
+        <div class="record-prod">${rec.product||'—'}</div>
+      </div>
+      <span class="status-pill ${pillClass}">${pillText}</span>
+    </div>
+    <div class="record-meta">
+      <div class="meta-item"><label>Test Date</label><span>${fmtDate(rec.test_date)||'—'}</span></div>
+      <div class="meta-item"><label>Remarks</label><span>${rec.remarks||'—'}</span></div>
+    </div>
+    <div class="test-hdr"><span>Test Parameter</span><span style="text-align:right">Result</span></div>
+    ${rows}
+  </div>`;
+}
+
+// ── DATE PARSER ──────────────────────────────────
+function parseDate(s){
+  if(!s) return null;
+  const parts=s.split('/');
+  if(parts.length===3) return new Date(parts[2],parts[1]-1,parts[0]);
+  return new Date(s);
+}
+
+// ── LOOKUP INPUT UPPERCASE ───────────────────────
+document.getElementById('lookup-input').addEventListener('input',function(){ this.value=this.value.toUpperCase(); });
+document.getElementById('lookup-input').addEventListener('keydown',function(e){ if(e.key==='Enter') doLookup(); });
+
+// ── INIT ─────────────────────────────────────────
+fetchData();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.log('SW failed:', e));
+  });
+}
+</script>
+</body>
+</html>
